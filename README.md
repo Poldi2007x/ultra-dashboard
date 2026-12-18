@@ -1,6 +1,6 @@
 # Ultra Dashboard
 
-Eine mobile Web-App mit einer Dashboard-Vorschau für den KuKirin G4 Ultra 2026, einem lokalen Akku-Protokoll und einer BLE-Geräteerkennung.
+Eine mobile Web-App für den KuKirin G4 Ultra 2026 mit einem lokalen Akku-Protokoll, BLE-Geräteerkennung und zeitgesteuerter Browser-Diagnose.
 
 ## GitHub Pages
 
@@ -13,8 +13,9 @@ Die komplette App befindet sich in `index.html`. Es ist kein Build-Schritt erfor
 
 ## Daten
 
-- Das Dashboard enthält simulierte Telemetrie.
+- Das Dashboard zeigt unbekannte Fahrzeugmesswerte als Striche an. Es erzeugt keine simulierte Telemetrie.
 - Die Akku-Notizen werden lokal im Browser gespeichert.
 - Die Geräteerkennung erfasst den vom Browser angezeigten BLE-Gerätenamen. Sie öffnet keine GATT-Verbindung und spricht keine Fahrzeugdienste an.
+- Der 60-Sekunden-Test prüft die Web-Bluetooth-Schnittstelle des Browsers in regelmäßigen Abständen. Das Ergebnis belegt die Browser-Unterstützung, nicht die Erreichbarkeit von Fahrzeugtelemetrie.
 - Der Diagnosebericht kann lokal als JSON gespeichert werden.
 
