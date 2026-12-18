@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Mobiles Dashboard mit Beispieldaten, Akku-Notizen und Browser-Kompatibilitätsprüfung.">
+  <title>Ultra Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101114;
+      --panel: #1a1b20;
+      --panel-soft: #22242b;
+      --line: #30323b;
+      --text: #f5f5f7;
+      --muted: #a1a4ae;
+      --accent: #ff9a49;
+      --green: #83dcb1;
+      --error: #ff8585;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
+    button, input, textarea { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    button:disabled { opacity: .48; cursor: default; }
+    .app { max-width: 650px; margin: auto; padding: 18px 18px 112px; padding-top: max(18px, env(safe-area-inset-top)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
+    .wordmark { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+    .logo { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 12px; background: var(--accent); color: var(--bg); }
+    .logo::before { content: ""; width: 17px; height: 22px; background: currentColor; clip-path: polygon(55% 0, 100% 0, 63% 42%, 100% 42%, 16% 100%, 40% 56%, 0 56%); }
+    .badge { display: inline-flex; gap: 7px; align-items: center; padding: 8px 11px; border: 1px solid #494034; border-radius: 100px; color: var(--accent); background: #271f19; font-weight: 650; font-size: 11px; white-space: nowrap; }
+    .dot { width: 7px; height: 7px; background: currentColor; border-radius: 50%; display: inline-block; flex: 0 0 7px; }
+    h1 { margin: 0; font-size: clamp(29px, 7.7vw, 39px); line-height: 1.07; letter-spacing: -1.5px; font-weight: 780; }
+    h2 { font-size: 17px; letter-spacing: -.25px; margin: 0; }
+    h3 { margin: 0; font-size: 14px; }
+    .eyebrow { font-size: 11px; color: var(--muted); font-weight: 750; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 8px; }
+    .subtitle { margin: 9px 0 20px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .panel { border: 1px solid var(--line); background: var(--panel); border-radius: 22px; padding: 18px; margin-bottom: 12px; }
+    .panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .label { font-size: 12px; color: var(--muted); }
+    .pill { font-size: 10px; font-weight: 700; color: var(--muted); padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; }
+    .speed-panel { background: radial-gradient(ellipse at 50% 35%, #34241d 0, transparent 62%), linear-gradient(160deg, #24252b, #1a1b20 68%); padding-bottom: 14px; }
+    .speedometer { position: relative; width: min(100%, 260px); aspect-ratio: 1; margin: 8px auto -20px; }
+    .dial { position: absolute; inset: 12px; border-radius: 50%; background: conic-gradient(from 230deg, var(--accent) 0deg var(--angle, 0deg), #34343b var(--angle, 0deg) 260deg, transparent 260deg 360deg); }
+    .dial::after { position: absolute; content: ""; inset: 9px; background: radial-gradient(circle at center, #242023, #201e23); border-radius: inherit; }
+    .dial::before { position: absolute; content: ""; inset: 16px; border: 1px solid #383339; border-radius: inherit; z-index: 1; }
+    .speed-readout { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: translateY(-10px); }
+    .speed { font-size: 77px; font-weight: 720; letter-spacing: -5px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .unit { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .speed-footer { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 100px; width: max-content; margin: 0 auto 2px; padding: 8px 14px; position: relative; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .metric { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 15px; min-height: 115px; }
+    .metric-top { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .metric-glyph { font-size: 15px; color: var(--accent); font-weight: 700; line-height: 1; }
+    .value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-weight: 730; font-size: clamp(24px, 6.5vw, 32px); line-height: 1.1; letter-spacing: -1px; margin: 11px 0; font-variant-numeric: tabular-nums; }
+    .value small { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+    .progress { height: 6px; width: 100%; background: #35363c; border-radius: 99px; overflow: hidden; }
+    .progress-fill { width: 76%; height: 100%; background: var(--green); border-radius: inherit; transition: width 250ms ease; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 23px 0 10px; gap: 10px; }
+    .charts { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 90px; margin: 15px 0 10px; padding-top: 5px; border-bottom: 1px solid var(--line); }
+    .bar { flex: 1; height: var(--bar-height); max-width: 36px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #ffa867, #9d5a35); opacity: .85; }
+    .chart-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
+    .primary, .secondary, .quiet { min-height: 46px; border: 0; border-radius: 13px; font-weight: 700; font-size: 14px; padding: 12px 15px; }
+    .primary { color: #141414; background: var(--accent); width: 100%; }
+    .secondary { color: var(--text); background: var(--panel-soft); border: 1px solid var(--line); }
+    .quiet { color: var(--accent); background: transparent; padding-left: 0; padding-right: 0; }
+    .primary:active, .secondary:active { transform: translateY(1px); }
+    .note { margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .status-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .status-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .status-row strong { text-align: right; font-weight: 650; }
+    .good { color: var(--green); }
+    .pending { color: var(--accent); }
+    .callout { margin: 0 0 12px; background: #26201c; border: 1px solid #514031; padding: 14px 15px; border-radius: 15px; font-size: 13px; color: #e8c9af; line-height: 1.55; }
+    .form { display: grid; gap: 13px; margin-top: 15px; }
+    .field { display: grid; gap: 7px; }
+    .field label { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .field input, .field textarea { display: block; width: 100%; min-width: 0; padding: 12px; border: 1px solid var(--line); background: #121316; color: var(--text); border-radius: 12px; font-size: 16px; }
+    .field input { min-height: 45px; }
+    .field textarea { min-height: 75px; resize: vertical; }
+    .form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .message { color: var(--green); font-size: 12px; min-height: 16px; margin: 1px 0 0; }
+    .message.error { color: var(--error); }
+    .list { margin: 0; padding: 0; list-style: none; }
+    .record { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .record:last-child { border-bottom: 0; padding-bottom: 0; }
+    .record-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .record-data { margin: 6px 0; font-size: 19px; font-weight: 700; letter-spacing: -.4px; }
+    .record-note { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+    .delete { min-width: 44px; min-height: 44px; padding: 5px; color: var(--error); background: transparent; border: 1px solid var(--line); border-radius: 10px; font-size: 18px; }
+    .empty { color: var(--muted); line-height: 1.6; font-size: 13px; margin: 5px 0; }
+    .device-name { font-size: 19px; font-weight: 720; margin: 12px 0 3px; overflow-wrap: anywhere; }
+    .report { display: block; width: 100%; margin-top: 12px; min-height: 168px; background: #111215; border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 12px; font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .actions button { flex: 1; }
+    .navigation { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; border-top: 1px solid var(--line); background: #15161a; padding-bottom: env(safe-area-inset-bottom); }
+    .nav-inner { width: 100%; max-width: 650px; margin: auto; display: flex; padding: 7px 8px; gap: 2px; }
+    .nav-btn { flex: 1; display: flex; align-items: center; flex-direction: column; justify-content: center; gap: 7px; padding: 9px 5px 7px; min-height: 62px; color: var(--muted); border: 0; border-radius: 13px; background: none; font-size: 11px; font-weight: 600; }
+    .nav-btn[aria-current="page"] { color: var(--accent); background: #2b231e; }
+    .nav-icon { display: block; height: 23px; width: 23px; position: relative; }
+    .dashboard-icon { border: 2px solid currentColor; border-radius: 50%; }
+    .dashboard-icon::before { content: ""; position: absolute; height: 8px; width: 2px; background: currentColor; left: 9px; top: 3px; transform-origin: bottom; transform: rotate(45deg); }
+    .book-icon { border: 2px solid currentColor; border-radius: 4px; width: 19px; }
+    .book-icon::before, .book-icon::after { content: ""; width: 8px; height: 2px; border-radius: 2px; background: currentColor; position: absolute; left: 4px; }
+    .book-icon::before { top: 6px; }
+    .book-icon::after { top: 11px; }
+    .connection-icon { border: 2px solid currentColor; transform: rotate(45deg); border-radius: 7px; width: 20px; height: 20px; margin: 1px 0 2px; }
+    .connection-icon::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; position: absolute; top: 5.5px; left: 5.5px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 345px) {
+      .app { padding-left: 12px; padding-right: 12px; }
+      .metric { padding: 12px; }
+      .grid { gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="wordmark"><span class="logo" aria-hidden="true"></span>Ultra Dashboard</div>
+      <span class="badge"><span class="dot"></span> DEMO</span>
+    </header>
+
+    <section id="dashboard" class="view" aria-labelledby="dashboard-title">
+      <p class="eyebrow">KuKirin · Modell 2026</p>
+      <h1 id="dashboard-title">G4 Ultra</h1>
+      <p class="subtitle">Dashboard-Vorschau · Simulierte Anzeigedaten</p>
+
+      <div class="panel speed-panel">
+        <div class="panel-heading">
+          <h2>Geschwindigkeit</h2>
+          <span class="pill">BEISPIEL</span>
+        </div>
+        <div class="speedometer">
+          <div class="dial" id="dial" aria-hidden="true"></div>
+          <div class="speed-readout">
+            <span class="speed" id="speed">0</span>
+            <span class="unit">km/h</span>
+          </div>
+        </div>
+        <div class="speed-footer"><span class="dot pending"></span><span id="demo-state">Stand</span></div>
+      </div>
+
+      <div class="grid">
+        <div class="metric">
+          <div class="metric-top"><span class="metric-glyph" aria-hidden="true">▰</span>Akku</div>
+          <div class="value"><span id="battery">76</span><small>%</small></div>
+          <div class="progress" id="battery-progress" role="progressbar" aria-label="Beispiel-Akku" aria-valuenow="76" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-fill" id="battery-bar"></div>
+          </div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="metric-glyph" aria-hidden="true">ϟ</span>Spannung</div>
+          <div class="value"><span id="voltage">61,5</span><small>V</small></div>
+          <span class="label">Beispielmessung</span>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="metric-glyph" aria-hidden="true">↗</span>Distanz</div>
+          <div class="value"><span id="distance">4,2</span><small>km</small></div>
+          <span class="label">Beispielstrecke</span>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="metric-glyph" aria-hidden="true">◌</span>Gesamt</div>
+          <div class="value"><span id="odometer">128</span><small>km</small></div>
+          <span class="label">Beispielzähler</span>
+        </div>
+      </div>
+
+      <button class="primary" type="button" id="next-demo">Beispieldaten wechseln</button>
+      <div class="section-heading">
+        <h2>Akkuverlauf</h2><span class="label">Demo · letzte 6 Werte</span>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><span class="label">Ladestand</span><strong id="chart-current">76 %</strong></div>
+        <div class="charts" id="chart" role="img" aria-label="Simulierter Akkuverlauf"></div>
+        <div class="chart-labels"><span>Älter</span><span>Neu</span></div>
+        <p class="note">Alle Werte auf dieser Seite sind fiktiv.</p>
+      </div>
+    </section>
+
+    <section id="records" class="view" aria-labelledby="records-title" hidden>
+      <p class="eyebrow">Persönliches Protokoll</p>
+      <h1 id="records-title">Akku &amp; Notizen</h1>
+      <p class="subtitle">Manuelle Einträge · Lokal in diesem Browser</p>
+      <div class="panel">
+        <h2>Neuer Eintrag</h2>
+        <form class="form" id="record-form">
+          <div class="field">
+            <label for="record-date">Datum</label>
+            <input id="record-date" name="date" type="date" required>
+          </div>
+          <div class="form-pair">
+            <div class="field">
+              <label for="record-battery">Akku (%)</label>
+              <input id="record-battery" name="battery" type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="76" required>
+            </div>
+            <div class="field">
+              <label for="record-voltage">Spannung (V, optional)</label>
+              <input id="record-voltage" name="voltage" type="number" inputmode="decimal" min="0" max="100" step="0.1" placeholder="61,5">
+            </div>
+          </div>
+          <div class="field">
+            <label for="record-note">Notiz (optional)</label>
+            <textarea id="record-note" name="note" maxlength="250" placeholder="Eigene Beobachtung"></textarea>
+          </div>
+          <button class="primary" type="submit">Eintrag speichern</button>
+          <p class="message" id="record-message" role="status"></p>
+        </form>
+      </div>
+      <div class="section-heading">
+        <h2>Einträge <span class="label" id="record-count">(0)</span></h2>
+        <button id="export" class="quiet" type="button" disabled>CSV exportieren</button>
+      </div>
+      <div class="panel">
+        <p class="empty" id="empty">Du hast noch keine Einträge gespeichert.</p>
+        <ul class="list" id="record-list"></ul>
+      </div>
+      <p class="note">Deine Einträge bleiben im lokalen Browserspeicher. Ein CSV-Export erstellt eine Kopie deiner Einträge.</p>
+    </section>
+
+    <section id="connection" class="view" aria-labelledby="connection-title" hidden>
+      <p class="eyebrow">Web-App</p>
+      <h1 id="connection-title">Verbindung</h1>
+      <p class="subtitle">Browser-Kompatibilität für iPhone und Desktop</p>
+      <div class="panel">
+        <div class="panel-heading">
+          <h2>BLE-Geräteerkennung</h2><span class="pill">ERKENNUNG</span>
+        </div>
+        <p class="note">Öffnet die Geräteauswahl des Browsers für sichtbare Bluetooth-Low-Energy-Geräte. Herkömmliche Bluetooth-Audiogeräte erscheinen möglicherweise nicht.</p>
+        <p class="device-name" id="device-name">Kein Gerät ausgewählt</p>
+        <p class="label" id="device-state" role="status">Bereit zur Geräteerkennung.</p>
+        <button class="primary" type="button" id="choose-device" style="margin-top: 12px;">BLE-Gerät auswählen</button>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><h2>Diagnosebericht</h2><span class="pill">LOKAL</span></div>
+        <p class="note">Der Bericht enthält die Browser-Prüfung und, falls ausgewählt, den sichtbaren Gerätenamen. Persönliche Gerätekennungen werden nicht erfasst.</p>
+        <label for="diagnostic-report" class="visually-hidden">Diagnosebericht</label>
+        <textarea class="report" id="diagnostic-report" readonly spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="secondary" type="button" id="copy-report">Kopieren</button>
+          <button class="secondary" type="button" id="download-report">Speichern</button>
+        </div>
+        <p id="report-message" class="message" role="status" style="margin-top: 10px;"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-heading">
+          <h2>Browser prüfen</h2><span class="pill">WEB BLE</span>
+        </div>
+        <div class="status-row"><span>HTTPS / sicherer Kontext</span><strong id="secure-status">–</strong></div>
+        <div class="status-row"><span>Web-Bluetooth-API</span><strong id="ble-status">–</strong></div>
+        <div class="status-row"><span>G4 Ultra Telemetrie</span><strong class="pending">Nicht verfügbar</strong></div>
+        <p class="note" id="browser-message" role="status">Die Prüfung erkennt, ob der Browser eine Web-Bluetooth-Schnittstelle bereitstellt.</p>
+        <button class="secondary" id="check-browser" type="button" style="width: 100%; margin-top: 15px;">Erneut prüfen</button>
+      </div>
+      <p class="callout">Für den G4 Ultra 2026 liegt hier kein verifiziertes Bluetooth-Datenprotokoll vor. Die Geräteerkennung prüft die Sichtbarkeit eines Geräts. Herstellerdienste und Fahrzeugsteuerung werden nicht angesprochen.</p>
+      <div class="panel">
+        <h2>App-Informationen</h2>
+        <div class="status-row"><span>Modell</span><strong>G4 Ultra · 2026</strong></div>
+        <div class="status-row"><span>Version</span><strong>1.1</strong></div>
+        <div class="status-row"><span>Datenquelle</span><strong>Demo / manuell</strong></div>
+        <p class="note">Eigenständiges Web-Projekt ohne Herstellerzugehörigkeit. Für GitHub Pages geeignet.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="navigation" aria-label="Hauptnavigation">
+    <div class="nav-inner">
+      <button class="nav-btn" type="button" data-view="dashboard" aria-controls="dashboard" aria-current="page"><span class="nav-icon dashboard-icon" aria-hidden="true"></span>Dashboard</button>
+      <button class="nav-btn" type="button" data-view="records" aria-controls="records"><span class="nav-icon book-icon" aria-hidden="true"></span>Notizen</button>
+      <button class="nav-btn" type="button" data-view="connection" aria-controls="connection"><span class="nav-icon connection-icon" aria-hidden="true"></span>Verbindung</button>
+    </div>
+  </nav>
+
+  <script>
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const format = (number, digits = 0) => new Intl.NumberFormat('de-DE', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    }).format(number);
+
+    const demoFrames = [
+      { speed: 0, battery: 76, voltage: 61.5, distance: 4.2, odometer: 128, history: [95, 92, 87, 83, 80, 76] },
+      { speed: 12, battery: 62, voltage: 59.4, distance: 6.1, odometer: 130, history: [84, 79, 74, 70, 65, 62] },
+      { speed: 18, battery: 49, voltage: 57.8, distance: 8.4, odometer: 132, history: [74, 68, 61, 58, 53, 49] }
+    ];
+    let demoIndex = 0;
+
+    function renderDemo() {
+      const sample = demoFrames[demoIndex];
+      $('speed').textContent = sample.speed;
+      $('battery').textContent = sample.battery;
+      $('voltage').textContent = format(sample.voltage, 1);
+      $('distance').textContent = format(sample.distance, 1);
+      $('odometer').textContent = format(sample.odometer);
+      $('demo-state').textContent = sample.speed === 0 ? 'Stand' : 'Demo-Bewegung';
+      $('dial').style.setProperty('--angle', `${sample.speed / 20 * 260}deg`);
+      $('battery-bar').style.width = `${sample.battery}%`;
+      $('battery-progress').setAttribute('aria-valuenow', sample.battery);
+      $('chart-current').textContent = `${sample.battery} %`;
+      const chart = $('chart');
+      chart.textContent = '';
+      chart.setAttribute('aria-label', `Simulierter Akkuverlauf: ${sample.history.join(', ')} Prozent`);
+      for (const value of sample.history) {
+        const bar = document.createElement('span');
+        bar.className = 'bar';
+        bar.style.setProperty('--bar-height', `${value}%`);
+        bar.title = `${value} %`;
+        chart.append(bar);
+      }
+    }
+
+    $('next-demo').addEventListener('click', () => {
+      demoIndex = (demoIndex + 1) % demoFrames.length;
+      renderDemo();
+    });
+
+    const navButtons = document.querySelectorAll('.nav-btn');
+    function navigate(viewId) {
+      for (const view of document.querySelectorAll('.view')) {
+        view.hidden = view.id !== viewId;
+      }
+      for (const button of navButtons) {
+        if (button.dataset.view === viewId) {
+          button.setAttribute('aria-current', 'page');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      }
+      if (viewId === 'connection') checkBrowser();
+      window.scrollTo(0, 0);
+    }
+
+    for (const button of navButtons) {
+      button.addEventListener('click', () => navigate(button.dataset.view));
+    }
+
+    let selectedDeviceName = null;
+    let selectionResult = 'Noch nicht gestartet';
+
+    function renderDiagnosticReport() {
+      $('diagnostic-report').value = JSON.stringify({
+        projekt: 'Ultra Dashboard',
+        version: '1.1',
+        sichererKontext: window.isSecureContext === true,
+        webBluetooth: typeof navigator.bluetooth !== 'undefined'
+          && typeof navigator.bluetooth.requestDevice === 'function',
+        geraetename: selectedDeviceName,
+        ergebnis: selectionResult,
+        fahrzeugverbindung: false
+      }, null, 2);
+    }
+
+    function checkBrowser() {
+      const secure = window.isSecureContext === true;
+      const hasBluetooth = typeof navigator.bluetooth !== 'undefined'
+        && typeof navigator.bluetooth.requestDevice === 'function';
+      $('secure-status').textContent = secure ? 'Ja' : 'Nein';
+      $('secure-status').className = secure ? 'good' : 'pending';
+      $('ble-status').textContent = hasBluetooth ? 'Vorhanden' : 'Nicht vorhanden';
+      $('ble-status').className = hasBluetooth ? 'good' : 'pending';
+      $('browser-message').textContent = hasBluetooth
+        ? 'Der Browser stellt die Schnittstelle bereit. Die Fahrzeugkompatibilität bleibt ungeprüft.'
+        : 'Diese Browser-Umgebung stellt keine Web-Bluetooth-Schnittstelle bereit. Die übrigen Funktionen der Web-App stehen weiterhin zur Verfügung.';
+      $('choose-device').disabled = !secure || !hasBluetooth;
+      renderDiagnosticReport();
+    }
+    $('check-browser').addEventListener('click', checkBrowser);
+
+    $('choose-device').addEventListener('click', async () => {
+      if (typeof navigator.bluetooth === 'undefined'
+          || typeof navigator.bluetooth.requestDevice !== 'function'
+          || !window.isSecureContext) return;
+      const button = $('choose-device');
+      button.disabled = true;
+      $('device-state').textContent = 'Warte auf die Geräteauswahl …';
+      $('report-message').textContent = '';
+      try {
+        // Request a user-selected BLE device name only, without requesting
+        // access to any device services or opening a GATT connection.
+        const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+        selectedDeviceName = device.name || '(Gerät ohne Anzeigenamen)';
+        selectionResult = 'Gerät in Browser-Auswahl gefunden';
+        $('device-name').textContent = selectedDeviceName;
+        $('device-state').textContent = 'Gerät erkannt. Keine Datenverbindung geöffnet.';
+      } catch (error) {
+        selectedDeviceName = null;
+        selectionResult = error?.name === 'NotFoundError'
+          ? 'Auswahl abgebrochen oder kein Gerät gefunden'
+          : 'Geräteauswahl fehlgeschlagen';
+        $('device-name').textContent = 'Kein Gerät ausgewählt';
+        $('device-state').textContent = selectionResult + '.';
+      } finally {
+        checkBrowser();
+      }
+    });
+
+    $('copy-report').addEventListener('click', async () => {
+      const report = $('diagnostic-report');
+      try {
+        if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(report.value);
+        $('report-message').textContent = 'Bericht kopiert.';
+      } catch {
+        report.focus();
+        report.select();
+        $('report-message').textContent = 'Bericht markiert. Du kannst ihn manuell kopieren.';
+      }
+    });
+
+    $('download-report').addEventListener('click', () => {
+      const blob = new Blob([$('diagnostic-report').value], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'ultra-diagnose.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      $('report-message').textContent = 'Bericht erstellt.';
+    });
+
+    const STORAGE_KEY = 'ultra-dashboard.records.v1';
+    const form = $('record-form');
+    const message = $('record-message');
+
+    function localDate() {
+      const date = new Date();
+      return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+      ].join('-');
+    }
+
+    function showMessage(text, error = false) {
+      message.textContent = text;
+      message.classList.toggle('error', error);
+    }
+
+    function readRecords() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(stored) ? stored.filter((entry) =>
+          entry && typeof entry.id === 'string'
+          && typeof entry.date === 'string'
+          && /^\d{4}-\d{2}-\d{2}$/.test(entry.date)
+          && Number.isInteger(entry.battery)
+          && entry.battery >= 0 && entry.battery <= 100
+          && (entry.voltage === null || (Number.isFinite(entry.voltage) && entry.voltage >= 0 && entry.voltage <= 100))
+          && typeof entry.note === 'string') : [];
+      } catch {
+        showMessage('Der lokale Speicher ist nicht verfügbar.', true);
+        return [];
+      }
+    }
+
+    let records = readRecords();
+
+    function writeRecords(nextRecords) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextRecords));
+      } catch {
+        showMessage('Speichern fehlgeschlagen. Prüfe den lokalen Browserspeicher.', true);
+        return false;
+      }
+      records = nextRecords;
+      renderRecords();
+      return true;
+    }
+
+    function displayDate(date) {
+      const parsed = new Date(`${date}T12:00:00`);
+      return Number.isNaN(parsed.getTime()) ? date : parsed.toLocaleDateString('de-DE');
+    }
+
+    function renderRecords() {
+      const list = $('record-list');
+      list.textContent = '';
+      $('empty').hidden = records.length > 0;
+      $('record-count').textContent = `(${records.length})`;
+      $('export').disabled = records.length === 0;
+      const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date));
+      for (const entry of sorted) {
+        const item = document.createElement('li');
+        item.className = 'record';
+        const top = document.createElement('div');
+        top.className = 'record-top';
+        const date = document.createElement('span');
+        date.className = 'label';
+        date.textContent = displayDate(entry.date);
+        const remove = document.createElement('button');
+        remove.className = 'delete';
+        remove.type = 'button';
+        remove.textContent = '×';
+        remove.setAttribute('aria-label', `Eintrag vom ${displayDate(entry.date)} löschen`);
+        remove.addEventListener('click', () => {
+          if (writeRecords(records.filter((record) => record.id !== entry.id))) {
+            showMessage('Eintrag gelöscht.');
+          }
+        });
+        top.append(date, remove);
+        const data = document.createElement('p');
+        data.className = 'record-data';
+        data.textContent = entry.voltage === null
+          ? `${entry.battery} %` : `${entry.battery} % · ${format(entry.voltage, 1)} V`;
+        item.append(top, data);
+        if (entry.note.trim()) {
+          const note = document.createElement('p');
+          note.className = 'record-note';
+          note.textContent = entry.note;
+          item.append(note);
+        }
+        list.append(item);
+      }
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.checkValidity()) return;
+      const entry = {
+        id: typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        date: $('record-date').value,
+        battery: Number($('record-battery').value),
+        voltage: $('record-voltage').value === '' ? null : Number($('record-voltage').value),
+        note: $('record-note').value.trim()
+      };
+      if (writeRecords([entry, ...records])) {
+        form.reset();
+        $('record-date').value = localDate();
+        showMessage('Eintrag gespeichert.');
+      }
+    });
+
+    function csvCell(value) {
+      let text = String(value ?? '');
+      // Avoid interpreting free-text values as formulas in spreadsheet apps.
+      if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    $('export').addEventListener('click', () => {
+      const lines = [
+        ['Datum', 'Akku (%)', 'Spannung (V)', 'Notiz'],
+        ...records.map((record) => [record.date, record.battery, record.voltage === null ? '' : format(record.voltage, 1), record.note])
+      ].map((row) => row.map(csvCell).join(';'));
+      const blob = new Blob(['\uFEFF', lines.join('\r\n')], {type: 'text/csv;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ultra-notizen-${localDate()}.csv`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      showMessage('CSV erstellt.');
+    });
+
+    $('record-date').value = localDate();
+    renderDemo();
+    renderRecords();
+    checkBrowser();
+  </script>
+</body>
+</html>
