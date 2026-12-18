@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101114">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="description" content="Mobiles Dashboard mit Beispieldaten, Akku-Notizen und Browser-Kompatibilitätsprüfung.">
+  <meta name="description" content="Mobiles Dashboard mit Akku-Notizen und echter Bluetooth-Browser-Diagnose.">
   <title>Ultra Dashboard</title>
   <style>
     :root {
@@ -65,11 +65,8 @@
     .value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-weight: 730; font-size: clamp(24px, 6.5vw, 32px); line-height: 1.1; letter-spacing: -1px; margin: 11px 0; font-variant-numeric: tabular-nums; }
     .value small { color: var(--muted); font-size: 12px; font-weight: 500; letter-spacing: 0; }
     .progress { height: 6px; width: 100%; background: #35363c; border-radius: 99px; overflow: hidden; }
-    .progress-fill { width: 76%; height: 100%; background: var(--green); border-radius: inherit; transition: width 250ms ease; }
+    .progress-fill { width: 0%; height: 100%; background: var(--green); border-radius: inherit; transition: width 250ms ease; }
     .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 23px 0 10px; gap: 10px; }
-    .charts { display: flex; align-items: flex-end; justify-content: space-between; gap: 7px; height: 90px; margin: 15px 0 10px; padding-top: 5px; border-bottom: 1px solid var(--line); }
-    .bar { flex: 1; height: var(--bar-height); max-width: 36px; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #ffa867, #9d5a35); opacity: .85; }
-    .chart-labels { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; }
     .primary, .secondary, .quiet { min-height: 46px; border: 0; border-radius: 13px; font-weight: 700; font-size: 14px; padding: 12px 15px; }
     .primary { color: #141414; background: var(--accent); width: 100%; }
     .secondary { color: var(--text); background: var(--panel-soft); border: 1px solid var(--line); }
@@ -131,63 +128,58 @@
   <main class="app">
     <header class="topbar">
       <div class="wordmark"><span class="logo" aria-hidden="true"></span>Ultra Dashboard</div>
-      <span class="badge"><span class="dot"></span> DEMO</span>
+      <span class="badge"><span class="dot"></span> <span id="header-device-status">OFFLINE</span></span>
     </header>
 
     <section id="dashboard" class="view" aria-labelledby="dashboard-title">
       <p class="eyebrow">KuKirin · Modell 2026</p>
       <h1 id="dashboard-title">G4 Ultra</h1>
-      <p class="subtitle">Dashboard-Vorschau · Simulierte Anzeigedaten</p>
+      <p class="subtitle">Fahrzeugdaten · Messwerte noch nicht verfügbar</p>
 
       <div class="panel speed-panel">
         <div class="panel-heading">
           <h2>Geschwindigkeit</h2>
-          <span class="pill">BEISPIEL</span>
+          <span class="pill">KEINE MESSUNG</span>
         </div>
         <div class="speedometer">
           <div class="dial" id="dial" aria-hidden="true"></div>
           <div class="speed-readout">
-            <span class="speed" id="speed">0</span>
+            <span class="speed" id="speed">–</span>
             <span class="unit">km/h</span>
           </div>
         </div>
-        <div class="speed-footer"><span class="dot pending"></span><span id="demo-state">Stand</span></div>
+        <div class="speed-footer"><span class="dot pending"></span><span>Keine Telemetrie</span></div>
       </div>
 
       <div class="grid">
         <div class="metric">
           <div class="metric-top"><span class="metric-glyph" aria-hidden="true">▰</span>Akku</div>
-          <div class="value"><span id="battery">76</span><small>%</small></div>
-          <div class="progress" id="battery-progress" role="progressbar" aria-label="Beispiel-Akku" aria-valuenow="76" aria-valuemin="0" aria-valuemax="100">
-            <div class="progress-fill" id="battery-bar"></div>
-          </div>
+          <div class="value"><span id="battery">–</span><small>%</small></div>
+          <span class="label">Kein Messwert</span>
         </div>
         <div class="metric">
           <div class="metric-top"><span class="metric-glyph" aria-hidden="true">ϟ</span>Spannung</div>
-          <div class="value"><span id="voltage">61,5</span><small>V</small></div>
-          <span class="label">Beispielmessung</span>
+          <div class="value"><span id="voltage">–</span><small>V</small></div>
+          <span class="label">Kein Messwert</span>
         </div>
         <div class="metric">
           <div class="metric-top"><span class="metric-glyph" aria-hidden="true">↗</span>Distanz</div>
-          <div class="value"><span id="distance">4,2</span><small>km</small></div>
-          <span class="label">Beispielstrecke</span>
+          <div class="value"><span id="distance">–</span><small>km</small></div>
+          <span class="label">Kein Messwert</span>
         </div>
         <div class="metric">
           <div class="metric-top"><span class="metric-glyph" aria-hidden="true">◌</span>Gesamt</div>
-          <div class="value"><span id="odometer">128</span><small>km</small></div>
-          <span class="label">Beispielzähler</span>
+          <div class="value"><span id="odometer">–</span><small>km</small></div>
+          <span class="label">Kein Messwert</span>
         </div>
       </div>
 
-      <button class="primary" type="button" id="next-demo">Beispieldaten wechseln</button>
-      <div class="section-heading">
-        <h2>Akkuverlauf</h2><span class="label">Demo · letzte 6 Werte</span>
-      </div>
+      <button class="primary" type="button" id="open-connection">Bluetooth prüfen</button>
+      <div class="section-heading"><h2>Datenquelle</h2></div>
       <div class="panel">
-        <div class="panel-heading"><span class="label">Ladestand</span><strong id="chart-current">76 %</strong></div>
-        <div class="charts" id="chart" role="img" aria-label="Simulierter Akkuverlauf"></div>
-        <div class="chart-labels"><span>Älter</span><span>Neu</span></div>
-        <p class="note">Alle Werte auf dieser Seite sind fiktiv.</p>
+        <div class="status-row"><span>Erkanntes Gerät</span><strong id="dashboard-device">–</strong></div>
+        <div class="status-row"><span>Fahrzeugtelemetrie</span><strong class="pending">Nicht verfügbar</strong></div>
+        <p class="note">Unbekannte Werte werden als Strich angezeigt. Manuell erfasste Messwerte findest du unter Notizen.</p>
       </div>
     </section>
 
@@ -245,8 +237,20 @@
         <button class="primary" type="button" id="choose-device" style="margin-top: 12px;">BLE-Gerät auswählen</button>
       </div>
       <div class="panel">
+        <div class="panel-heading"><h2>60-Sekunden-Prüfung</h2><span class="pill" id="test-time">1:00</span></div>
+        <p class="note">Prüft die echte Bluetooth-Schnittstelle des Browsers in regelmäßigen Abständen. Das ist eine Browser-Diagnose ohne Zugriff auf Fahrzeugdienste.</p>
+        <div class="progress" id="test-progress" role="progressbar" aria-label="Fortschritt der Browser-Diagnose" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" style="margin-top: 14px;">
+          <div class="progress-fill" id="test-bar" style="width: 0%;"></div>
+        </div>
+        <p class="label" id="test-status" role="status" style="margin: 10px 0 0;">Bereit zur Prüfung.</p>
+        <div class="actions">
+          <button class="primary" id="start-test" type="button">Prüfung starten (60 s)</button>
+          <button class="secondary" id="stop-test" type="button" hidden>Stopp</button>
+        </div>
+      </div>
+      <div class="panel">
         <div class="panel-heading"><h2>Diagnosebericht</h2><span class="pill">LOKAL</span></div>
-        <p class="note">Der Bericht enthält die Browser-Prüfung und, falls ausgewählt, den sichtbaren Gerätenamen. Persönliche Gerätekennungen werden nicht erfasst.</p>
+        <p class="note">Der Bericht enthält die Browser-Prüfung, Messzeitpunkte, Ergebnisse und den ausgewählten Gerätenamen. Persönliche Gerätekennungen werden nicht erfasst.</p>
         <label for="diagnostic-report" class="visually-hidden">Diagnosebericht</label>
         <textarea class="report" id="diagnostic-report" readonly spellcheck="false"></textarea>
         <div class="actions">
@@ -269,8 +273,8 @@
       <div class="panel">
         <h2>App-Informationen</h2>
         <div class="status-row"><span>Modell</span><strong>G4 Ultra · 2026</strong></div>
-        <div class="status-row"><span>Version</span><strong>1.1</strong></div>
-        <div class="status-row"><span>Datenquelle</span><strong>Demo / manuell</strong></div>
+        <div class="status-row"><span>Version</span><strong>1.2</strong></div>
+        <div class="status-row"><span>Datenquelle</span><strong>Browser / manuell</strong></div>
         <p class="note">Eigenständiges Web-Projekt ohne Herstellerzugehörigkeit. Für GitHub Pages geeignet.</p>
       </div>
     </section>
@@ -293,42 +297,6 @@
       maximumFractionDigits: digits
     }).format(number);
 
-    const demoFrames = [
-      { speed: 0, battery: 76, voltage: 61.5, distance: 4.2, odometer: 128, history: [95, 92, 87, 83, 80, 76] },
-      { speed: 12, battery: 62, voltage: 59.4, distance: 6.1, odometer: 130, history: [84, 79, 74, 70, 65, 62] },
-      { speed: 18, battery: 49, voltage: 57.8, distance: 8.4, odometer: 132, history: [74, 68, 61, 58, 53, 49] }
-    ];
-    let demoIndex = 0;
-
-    function renderDemo() {
-      const sample = demoFrames[demoIndex];
-      $('speed').textContent = sample.speed;
-      $('battery').textContent = sample.battery;
-      $('voltage').textContent = format(sample.voltage, 1);
-      $('distance').textContent = format(sample.distance, 1);
-      $('odometer').textContent = format(sample.odometer);
-      $('demo-state').textContent = sample.speed === 0 ? 'Stand' : 'Demo-Bewegung';
-      $('dial').style.setProperty('--angle', `${sample.speed / 20 * 260}deg`);
-      $('battery-bar').style.width = `${sample.battery}%`;
-      $('battery-progress').setAttribute('aria-valuenow', sample.battery);
-      $('chart-current').textContent = `${sample.battery} %`;
-      const chart = $('chart');
-      chart.textContent = '';
-      chart.setAttribute('aria-label', `Simulierter Akkuverlauf: ${sample.history.join(', ')} Prozent`);
-      for (const value of sample.history) {
-        const bar = document.createElement('span');
-        bar.className = 'bar';
-        bar.style.setProperty('--bar-height', `${value}%`);
-        bar.title = `${value} %`;
-        chart.append(bar);
-      }
-    }
-
-    $('next-demo').addEventListener('click', () => {
-      demoIndex = (demoIndex + 1) % demoFrames.length;
-      renderDemo();
-    });
-
     const navButtons = document.querySelectorAll('.nav-btn');
     function navigate(viewId) {
       for (const view of document.querySelectorAll('.view')) {
@@ -348,27 +316,42 @@
     for (const button of navButtons) {
       button.addEventListener('click', () => navigate(button.dataset.view));
     }
+    $('open-connection').addEventListener('click', () => navigate('connection'));
 
     let selectedDeviceName = null;
     let selectionResult = 'Noch nicht gestartet';
+    const TEST_DURATION_MS = 60_000;
+    const SAMPLE_INTERVAL_MS = 5_000;
+    let activeTest = null;
+    let testReport = null;
+
+    function hasWebBluetooth() {
+      return typeof navigator.bluetooth !== 'undefined'
+        && typeof navigator.bluetooth.requestDevice === 'function';
+    }
+
+    function updateDeviceSummary() {
+      $('header-device-status').textContent = selectedDeviceName ? 'ERKANNT' : 'OFFLINE';
+      $('dashboard-device').textContent = selectedDeviceName || '–';
+    }
 
     function renderDiagnosticReport() {
       $('diagnostic-report').value = JSON.stringify({
         projekt: 'Ultra Dashboard',
-        version: '1.1',
+        version: '1.2',
         sichererKontext: window.isSecureContext === true,
-        webBluetooth: typeof navigator.bluetooth !== 'undefined'
-          && typeof navigator.bluetooth.requestDevice === 'function',
+        webBluetooth: hasWebBluetooth(),
         geraetename: selectedDeviceName,
         ergebnis: selectionResult,
-        fahrzeugverbindung: false
+        fahrzeugverbindung: false,
+        telemetrieVerfuegbar: false,
+        browserTest: testReport
       }, null, 2);
     }
 
     function checkBrowser() {
       const secure = window.isSecureContext === true;
-      const hasBluetooth = typeof navigator.bluetooth !== 'undefined'
-        && typeof navigator.bluetooth.requestDevice === 'function';
+      const hasBluetooth = hasWebBluetooth();
       $('secure-status').textContent = secure ? 'Ja' : 'Nein';
       $('secure-status').className = secure ? 'good' : 'pending';
       $('ble-status').textContent = hasBluetooth ? 'Vorhanden' : 'Nicht vorhanden';
@@ -376,15 +359,119 @@
       $('browser-message').textContent = hasBluetooth
         ? 'Der Browser stellt die Schnittstelle bereit. Die Fahrzeugkompatibilität bleibt ungeprüft.'
         : 'Diese Browser-Umgebung stellt keine Web-Bluetooth-Schnittstelle bereit. Die übrigen Funktionen der Web-App stehen weiterhin zur Verfügung.';
-      $('choose-device').disabled = !secure || !hasBluetooth;
+      $('choose-device').disabled = !secure || !hasBluetooth || activeTest !== null;
+      updateDeviceSummary();
       renderDiagnosticReport();
     }
     $('check-browser').addEventListener('click', checkBrowser);
 
+    function renderTestProgress(elapsedMs, status) {
+      const seconds = Math.min(60, Math.max(0, Math.floor(elapsedMs / 1000)));
+      const left = 60 - seconds;
+      $('test-time').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      $('test-bar').style.width = `${seconds / 60 * 100}%`;
+      $('test-progress').setAttribute('aria-valuenow', seconds);
+      if (status) $('test-status').textContent = status;
+    }
+
+    async function readBrowserAvailability() {
+      if (!hasWebBluetooth() || typeof navigator.bluetooth.getAvailability !== 'function') {
+        return { status: 'nicht_unterstuetzt', wert: null };
+      }
+      let timeoutId;
+      try {
+        const request = navigator.bluetooth.getAvailability();
+        const result = await Promise.race([
+          Promise.resolve(request).then((value) => ({
+            status: typeof value === 'boolean' ? 'antwort' : 'ungueltige_antwort',
+            wert: typeof value === 'boolean' ? value : null
+          })),
+          new Promise((resolve) => {
+            timeoutId = setTimeout(() => resolve({ status: 'zeitlimit', wert: null }), 2_500);
+          })
+        ]);
+        return result;
+      } catch {
+        return { status: 'fehler', wert: null };
+      } finally {
+        if (timeoutId !== undefined) clearTimeout(timeoutId);
+      }
+    }
+
+    async function sampleBrowser(test, elapsedMs) {
+      if (test.pending) return;
+      test.pending = true;
+      const sample = {
+        zeitpunkt: new Date().toISOString(),
+        vergangenMs: elapsedMs,
+        seiteSichtbar: document.visibilityState === 'visible',
+        sichererKontext: window.isSecureContext === true,
+        webBluetooth: hasWebBluetooth(),
+        browserVerfuegbarkeit: await readBrowserAvailability()
+      };
+      if (activeTest !== test) return;
+      test.pending = false;
+      testReport.messungen.push(sample);
+      renderDiagnosticReport();
+      $('test-status').textContent = `${testReport.messungen.length} Browser-Prüfungen erfasst.`;
+    }
+
+    function finishBrowserTest(status) {
+      const test = activeTest;
+      if (!test) return;
+      activeTest = null;
+      clearInterval(test.timerId);
+      const elapsedMs = Math.max(0, Date.now() - test.startedAt);
+      testReport.status = status;
+      testReport.endedAt = new Date().toISOString();
+      testReport.gemesseneDauerMs = elapsedMs;
+      renderTestProgress(elapsedMs, `${status === 'abgeschlossen' ? 'Fertig' : 'Gestoppt'}. ${testReport.messungen.length} Browser-Prüfungen im Bericht.`);
+      $('start-test').disabled = false;
+      $('stop-test').hidden = true;
+      checkBrowser();
+      $('report-message').textContent = 'Der Diagnosebericht ist bereit zum Kopieren oder Speichern.';
+    }
+
+    function tickBrowserTest(test) {
+      if (activeTest !== test) return;
+      const elapsedMs = Math.max(0, Date.now() - test.startedAt);
+      renderTestProgress(elapsedMs);
+      if (elapsedMs >= TEST_DURATION_MS) {
+        finishBrowserTest('abgeschlossen');
+        return;
+      }
+      if (elapsedMs >= test.nextSampleMs && !test.pending) {
+        test.nextSampleMs = (Math.floor(elapsedMs / SAMPLE_INTERVAL_MS) + 1) * SAMPLE_INTERVAL_MS;
+        void sampleBrowser(test, elapsedMs);
+      }
+    }
+
+    $('start-test').addEventListener('click', () => {
+      if (activeTest) return;
+      const startedAt = Date.now();
+      const test = { startedAt, nextSampleMs: 0, pending: false, timerId: null };
+      activeTest = test;
+      testReport = {
+        status: 'laeuft',
+        gestartetAm: new Date(startedAt).toISOString(),
+        geplanteDauerMs: TEST_DURATION_MS,
+        messintervallMs: SAMPLE_INTERVAL_MS,
+        geraetenameBeiStart: selectedDeviceName,
+        messungen: []
+      };
+      $('start-test').disabled = true;
+      $('stop-test').hidden = false;
+      $('report-message').textContent = '';
+      renderTestProgress(0, 'Browser-Prüfung läuft …');
+      checkBrowser();
+      test.timerId = setInterval(() => tickBrowserTest(test), 250);
+      tickBrowserTest(test);
+    });
+
+    $('stop-test').addEventListener('click', () => finishBrowserTest('gestoppt'));
+
     $('choose-device').addEventListener('click', async () => {
-      if (typeof navigator.bluetooth === 'undefined'
-          || typeof navigator.bluetooth.requestDevice !== 'function'
-          || !window.isSecureContext) return;
+      if (!hasWebBluetooth() || !window.isSecureContext || activeTest) return;
       const button = $('choose-device');
       button.disabled = true;
       $('device-state').textContent = 'Warte auf die Geräteauswahl …';
@@ -573,7 +660,6 @@
     });
 
     $('record-date').value = localDate();
-    renderDemo();
     renderRecords();
     checkBrowser();
   </script>
